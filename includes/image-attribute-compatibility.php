@@ -47,8 +47,8 @@ function mcp_rankmath_translated_image_alt( $image ) {
 		$alt = $tags->get_attribute( 'alt' );
 		$alt = is_string( $alt ) ? trim( $alt ) : '';
 		if ( empty( $alt ) || ( null !== $local && $local !== $alt )
-			|| in_array( strtolower( (string) $tags->get_attribute( 'role' ) ), array( 'none', 'presentation' ), true )
-			|| 'true' === strtolower( (string) $tags->get_attribute( 'aria-hidden' ) )
+			|| preg_match( '/(?:^|\s)(?:none|presentation)(?:\s|$)/i', (string) $tags->get_attribute( 'role' ) )
+			|| 'true' === strtolower( trim( (string) $tags->get_attribute( 'aria-hidden' ) ) )
 			|| null !== $tags->get_attribute( 'hidden' ) ) {
 			return $image;
 		}

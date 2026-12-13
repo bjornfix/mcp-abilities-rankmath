@@ -65,8 +65,13 @@ $check( 'local', $other . $img, $local );
 $check( 'repeated', $img . $img, $local );
 $check( 'unrelated', $other );
 $check( 'conflict', $img . str_replace( 'Łódź', 'Gdańsk', $img ) );
-foreach ( array( '', 'alt=""', 'alt=" "', 'alt="0"', 'hidden alt="Text"', 'role="presentation" alt="Text"', 'role="none" alt="Text"', 'aria-hidden="true" alt="Text"' ) as $attrs ) {
-	$check( 'decorative or missing', $img . '<img src="' . $url . '" ' . $attrs . '>' );
+foreach ( array( '', 'alt=""', 'alt=" "', 'alt="0"' ) as $attrs ) {
+	$check( 'empty or missing', $img . '<img src="' . $url . '" ' . $attrs . '>' );
+}
+foreach ( array( 'hidden', 'role="presentation"', 'role="none"', 'aria-hidden="true"', 'role=" presentation "', 'role="none presentation"', 'aria-hidden=" TRUE "' ) as $attrs ) {
+	$decorative = str_replace( '<img ', '<img ' . $attrs . ' ', $img );
+	$check( $attrs, $decorative );
+	$check( 'reused ' . $attrs, $img . $decorative );
 }
 $check( 'custom alt', $img, null, array_replace( $original, array( 'alt' => 'Explicit' ) ) );
 $check( 'no native alt', $img, null, array( 'url' => $url ) );

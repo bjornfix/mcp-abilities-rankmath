@@ -4,7 +4,7 @@ Tags: seo, rank math, mcp, api, automation
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.35
+Stable tag: 1.1.36
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,7 +116,7 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 
 == Changelog ==
 
-= 1.1.35 =
+= 1.1.36 =
 * Use a translated page's own alt text for the automatic Open Graph image on Polylang sites with shared media. Keep manual image choices and preserve the original output for decorative images or conflicting descriptions.
 
 = 1.1.34 =
