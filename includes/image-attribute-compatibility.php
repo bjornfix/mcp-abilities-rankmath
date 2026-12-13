@@ -1,11 +1,67 @@
 <?php
 /**
- * Keep native Rank Math Image SEO compatible with HTML5 attribute entities.
+ * Preserve local image descriptions in Rank Math image and sharing metadata.
  *
  * @package MCP_Abilities_RankMath
  */
 
 defined( 'ABSPATH' ) || exit;
+
+/**
+ * Use the translation's own description for a shared Open Graph image.
+ *
+ * Rank Math supplies the selected attachment before escaping the tags. Only
+ * replace its library text when every occurrence of this URL agrees.
+ *
+ * @param mixed $image Rank Math image metadata, or a disabled image.
+ * @return mixed
+ */
+function mcp_rankmath_translated_image_alt( $image ) {
+	if ( ! is_array( $image ) || empty( $image['url'] ) || empty( $image['id'] ) || empty( $image['alt'] )
+		|| ! is_singular() || ! function_exists( 'pll_get_post_language' ) || pll_is_translated_post_type( 'attachment' ) ) {
+		return $image;
+	}
+
+	$post = get_queried_object();
+	if ( ! ( $post instanceof WP_Post ) || '' !== $post->post_password ) {
+		return $image;
+	}
+
+	$language = pll_get_post_language( $post->ID );
+	$default  = pll_default_language();
+	if ( ! $language || ! $default || $language === $default
+		|| get_post_meta( $post->ID, 'rank_math_facebook_image_id', true )
+		|| get_post_meta( $post->ID, 'rank_math_facebook_image', true )
+		|| get_post_meta( $post->ID, 'rank_math_facebook_enable_image_overlay', true )
+		|| $image['alt'] !== get_post_meta( $image['id'], '_wp_attachment_image_alt', true ) ) {
+		return $image;
+	}
+
+	$tags  = new WP_HTML_Tag_Processor( $post->post_content );
+	$local = null;
+	while ( $tags->next_tag( 'IMG' ) ) {
+		if ( $image['url'] !== $tags->get_attribute( 'src' ) ) {
+			continue;
+		}
+
+		$alt = $tags->get_attribute( 'alt' );
+		$alt = is_string( $alt ) ? trim( $alt ) : '';
+		if ( empty( $alt ) || ( null !== $local && $local !== $alt )
+			|| in_array( strtolower( (string) $tags->get_attribute( 'role' ) ), array( 'none', 'presentation' ), true )
+			|| 'true' === strtolower( (string) $tags->get_attribute( 'aria-hidden' ) )
+			|| null !== $tags->get_attribute( 'hidden' ) ) {
+			return $image;
+		}
+		$local = $alt;
+	}
+
+	if ( null !== $local ) {
+		$image['alt'] = $local;
+	}
+	return $image;
+}
+
+add_filter( 'rank_math/opengraph/facebook/image_array', 'mcp_rankmath_translated_image_alt', 20 );
 
 /**
  * Escape attributes using the document's HTML5 entity set.
