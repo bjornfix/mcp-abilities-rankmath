@@ -7,7 +7,7 @@ Turn an SEO review into a set of changes you can check in WordPress. MCP Abiliti
 [![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
 
-**Tested up to:** 7.1
+**Tested up to:** 7.2
 
 **Stable tag:** 1.1.35
 
